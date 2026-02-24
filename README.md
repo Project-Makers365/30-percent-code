@@ -1,17 +1,18 @@
-# 30 Percent Code - Plasma Connect (Core Subset)
+# 30 Percent Code - Plasma Connect (Frontend + Backend Mix)
 
-This repository contains an extracted subset of the original **plasma-connect-web** codebase.
+This repository contains a mixed subset of the original `plasma-connect-web` project.
 
-Included scope (about 30% of core source code):
-- Backend auth flow (`register`, `login`, `me`, password reset)
-- User request flow (search donors, create/view requests)
-- Notification APIs and socket setup
-- Sequelize models, migrations, middleware, and utilities required by this subset
+Included scope:
+- Backend core: auth APIs, notification APIs, socket auth, middleware, base models
+- Frontend core: auth context, login/register pages, protected dashboard shell, API client
+
+Code size target:
+- Approximate subset size is around 30% of the original source (excluding `node_modules` and build outputs)
+- Current split is intentionally mixed across both backend and frontend
 
 Excluded scope:
-- Admin, donor, hospital, and blood bank dashboards/controllers/routes
-- Full frontend application
-- `node_modules` and build artifacts
+- Full role-specific dashboards and advanced request-management modules
+- Dependency folders and generated artifacts
 
 ## Run
 
@@ -21,7 +22,8 @@ npm install
 npm run dev
 ```
 
-## API Base
-
-- `http://localhost:8000/api`
-- `http://localhost:8000/api/v1`
+```bash
+cd frontend
+npm install
+npm start
+```

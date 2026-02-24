@@ -2,13 +2,12 @@ const http = require('http');
 const app = require('./src/app');
 const env = require('./src/config/env');
 const { sequelize } = require('./src/models');
-const { runMigrations } = require('./db/migrationRunner');
 const { initSocket } = require('./src/socket');
 
 async function startServer() {
   try {
     await sequelize.authenticate();
-    await runMigrations(sequelize);
+    await sequelize.sync();
 
     const server = http.createServer(app);
     initSocket(server);
