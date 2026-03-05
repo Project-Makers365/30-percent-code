@@ -74,7 +74,11 @@ function RoleLoginPage({
             <p className="muted centered">Need another role? <Link className="text-link" to={backTo.path}>{backTo.label}</Link></p>
           )}
 
-          {secondaryInfo && <p className="muted centered">{secondaryInfo}</p>}
+          {secondaryInfo && (
+            <p className="muted centered">
+              {secondaryInfo} <Link className="text-link" to="/register">Register here</Link>
+            </p>
+          )}
         </form>
       </div>
     </div>
