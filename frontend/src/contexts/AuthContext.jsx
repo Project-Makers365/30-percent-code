@@ -35,6 +35,17 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
+  async function loginAsRole(email, password, role) {
+    const loggedInUser = await login(email, password);
+    if (role && loggedInUser.role !== role) {
+      logout();
+      const error = new Error(`This login page is only for ${role}`);
+      error.code = 'ROLE_MISMATCH';
+      throw error;
+    }
+    return loggedInUser;
+  }
+
   async function register(payload) {
     const { data } = await api.post('/auth/register', payload);
     localStorage.setItem('pc_token', data.token);
@@ -47,7 +58,14 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading]);
+  const value = useMemo(() => ({
+    user,
+    loading,
+    login,
+    loginAsRole,
+    register,
+    logout,
+  }), [user, loading]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

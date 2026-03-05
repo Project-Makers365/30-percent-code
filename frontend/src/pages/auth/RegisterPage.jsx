@@ -5,28 +5,18 @@ import { useAuth } from '../../contexts/AuthContext';
 import MapPicker from '../../components/MapPicker';
 import { FaCheckCircle, FaCrosshairs, FaEye, FaEyeSlash, FaMapMarkedAlt, FaUserPlus } from 'react-icons/fa';
 
-const roles = ['USER', 'DONOR', 'HOSPITAL', 'BLOOD_BANK'];
+const roles = ['USER', 'DONOR'];
 const groups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const roleDetails = {
   USER: {
     label: 'Recipient User',
-    required: ['Name', 'Email', 'Password', 'Phone', 'Blood Group', 'Address', 'Location'],
+    required: ['Name', 'Email', 'Password', 'Phone', 'Blood Group', 'Address'],
     access: ['Search donors', 'Create plasma requests', 'Track request status', 'View request history'],
   },
   DONOR: {
     label: 'Donor',
-    required: ['Name', 'Email', 'Password', 'Phone', 'Blood Group', 'Address', 'Location'],
+    required: ['Name', 'Email', 'Password', 'Phone', 'Blood Group', 'Address'],
     access: ['Toggle availability', 'Accept or reject requests', 'Track donation history', 'View matched recipients'],
-  },
-  HOSPITAL: {
-    label: 'Hospital',
-    required: ['Name', 'Email', 'Password', 'Phone', 'Blood Group', 'Address', 'Location'],
-    access: ['Raise emergency requests', 'Track emergency pipeline', 'Manage hospital request log'],
-  },
-  BLOOD_BANK: {
-    label: 'Blood Bank',
-    required: ['Name', 'Email', 'Password', 'Phone', 'Address', 'Location'],
-    access: ['Manage plasma stock', 'Accept or decline requests', 'View stock request logs'],
   },
 };
 
@@ -52,7 +42,7 @@ function RegisterPage() {
     longitude: 78.4867,
   });
 
-  const needsBlood = useMemo(() => ['USER', 'DONOR', 'HOSPITAL'].includes(form.role), [form.role]);
+  const needsBlood = useMemo(() => ['USER', 'DONOR'].includes(form.role), [form.role]);
   const activeRole = roleDetails[form.role];
   const insecureOriginBlocksGeolocation = useMemo(() => {
     const hostname = window.location.hostname;
@@ -60,7 +50,7 @@ function RegisterPage() {
     return !window.isSecureContext && !isLocalhost;
   }, []);
   const secureOriginHintUrl = useMemo(
-    () => `${window.location.protocol}//localhost:${window.location.port || '3001'}${window.location.pathname}`,
+    () => `${window.location.protocol}//localhost:${window.location.port || '3000'}${window.location.pathname}`,
     [],
   );
 
@@ -164,135 +154,135 @@ function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-8 lg:grid-cols-12">
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-soft lg:col-span-8">
-        <h1 className="flex items-center gap-2 text-2xl font-bold"><FaUserPlus className="text-brand-700" /> Create Plasma Connect account</h1>
-        <p className="text-sm text-slate-600">Register once. Login with your email and password to access your role dashboard.</p>
-        {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        <div className="grid gap-3 md:grid-cols-2">
-          <input className="w-full rounded-md border border-slate-300 px-3 py-2" placeholder="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-          <input className="w-full rounded-md border border-slate-300 px-3 py-2" placeholder="Email Address" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-          <div className="relative">
-            <input className="w-full rounded-md border border-slate-300 px-3 py-2 pr-10" placeholder="Password" type={showPassword ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
-            <button type="button" className="absolute inset-y-0 right-0 px-3 text-slate-500" onClick={() => setShowPassword((prev) => !prev)} aria-label="Toggle password visibility">
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </button>
-          </div>
-          <input className="w-full rounded-md border border-slate-300 px-3 py-2" placeholder="Phone Number" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
-          <select className="w-full rounded-md border border-slate-300 px-3 py-2" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-            {roles.map((role) => <option key={role}>{role}</option>)}
-          </select>
-          {needsBlood && (
-            <select className="w-full rounded-md border border-slate-300 px-3 py-2" value={form.bloodGroup} onChange={(e) => setForm({ ...form, bloodGroup: e.target.value })}>
-              {groups.map((group) => <option key={group}>{group}</option>)}
+    <div className="page-shell">
+      <div className="register-grid">
+        <form onSubmit={handleSubmit} className="panel panel-main">
+          <h1 className="panel-title"><FaUserPlus /> Create Plasma Connect account</h1>
+          <p className="panel-subtitle">Register once. Login with your email and password to access your role dashboard.</p>
+          {error && <p className="alert-error">{error}</p>}
+
+          <div className="form-grid-two">
+            <input className="field" placeholder="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+            <input className="field" placeholder="Email Address" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+
+            <div className="password-field">
+              <input className="field" placeholder="Password" type={showPassword ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+              <button type="button" className="password-toggle" onClick={() => setShowPassword((prev) => !prev)} aria-label="Toggle password visibility">
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
+
+            <input className="field" placeholder="Phone Number" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
+
+            <select className="field" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+              {roles.map((role) => <option key={role}>{role}</option>)}
             </select>
-          )}
-          <div className="md:col-span-2">
-            <label className="mb-1 block text-sm font-medium text-slate-700">Address</label>
-            <div className="relative">
-              <input
-                className="w-full rounded-md border border-slate-300 px-3 py-2 pr-24"
-                placeholder="Address"
-                value={form.address}
-                onChange={(e) => setForm({ ...form, address: e.target.value })}
-                required
-              />
-              {(geoLoading || addressLoading) && (
-                <span className="absolute inset-y-0 right-3 inline-flex items-center text-xs text-slate-500">Updating...</span>
+
+            {needsBlood && (
+              <select className="field" value={form.bloodGroup} onChange={(e) => setForm({ ...form, bloodGroup: e.target.value })}>
+                {groups.map((group) => <option key={group}>{group}</option>)}
+              </select>
+            )}
+
+            <div className="span-2">
+              <label className="label">Address</label>
+              <div className="address-wrap">
+                <input
+                  className="field"
+                  placeholder="Address"
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  required
+                />
+                {(geoLoading || addressLoading) && (
+                  <span className="field-hint">Updating...</span>
+                )}
+              </div>
+            </div>
+
+            <div className="location-panel span-2">
+              <p className="location-title">Location</p>
+              <div className="location-actions">
+                <button
+                  type="button"
+                  onClick={fetchCurrentLocation}
+                  disabled={geoLoading || addressLoading || insecureOriginBlocksGeolocation}
+                  className={`btn btn-secondary ${locationMode === 'current' ? 'is-active' : ''}`}
+                >
+                  <FaCrosshairs />
+                  {(geoLoading || addressLoading) ? 'Detecting Location...' : 'Use Current Location'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLocationMode('manual')}
+                  disabled={geoLoading || addressLoading}
+                  className={`btn btn-secondary ${locationMode === 'manual' ? 'is-active' : ''}`}
+                >
+                  <FaMapMarkedAlt />
+                  Manual Location
+                </button>
+              </div>
+
+              {geoError && <p className="error-inline">{geoError}</p>}
+              {insecureOriginBlocksGeolocation && (
+                <p className="warning-inline">
+                  Geolocation needs a secure origin. Open <a href={secureOriginHintUrl}>localhost over HTTP</a> or use HTTPS.
+                </p>
               )}
             </div>
           </div>
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 md:col-span-2">
-            <p className="text-sm font-semibold text-slate-800">Location</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={fetchCurrentLocation}
-                disabled={geoLoading || addressLoading || insecureOriginBlocksGeolocation}
-                className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                  locationMode === 'current'
-                    ? 'bg-brand-600 text-white hover:bg-brand-700'
-                    : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <FaCrosshairs />
-                {(geoLoading || addressLoading) ? 'Detecting Location...' : 'Use Current Location'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setLocationMode('manual')}
-                disabled={geoLoading || addressLoading}
-                className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                  locationMode === 'manual'
-                    ? 'bg-brand-600 text-white hover:bg-brand-700'
-                    : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <FaMapMarkedAlt />
-                Manual Location
-              </button>
-              <p className="text-xs text-slate-600">
-                Use current location or switch to manual and pick on map.
-              </p>
-            </div>
 
-            {geoError && <p className="text-xs text-red-600">{geoError}</p>}
-            {insecureOriginBlocksGeolocation && (
-              <p className="text-xs text-amber-700">
-                Geolocation needs a secure origin. Open <a className="underline" href={secureOriginHintUrl}>{secureOriginHintUrl}</a> or use HTTPS.
-              </p>
-            )}
+          <div className="map-panel">
+            <p className="map-title"><FaMapMarkedAlt /> Pick your location</p>
+            <MapPicker
+              latitude={form.latitude}
+              longitude={form.longitude}
+              isInteractive={locationMode === 'manual'}
+              onSelect={({ lat, lng }) => handleManualMapSelect(lat, lng)}
+            />
+            <p className="muted small">
+              {locationMode === 'manual'
+                ? 'Manual mode enabled: click or drag on map to update address.'
+                : 'Current location mode: click "Use Current Location" to sync map and address.'}
+            </p>
+            <p className="muted small">Selected: {Number(form.latitude).toFixed(4)}, {Number(form.longitude).toFixed(4)}</p>
           </div>
-        </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-3">
-          <p className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700"><FaMapMarkedAlt className="text-brand-700" /> Pick your location</p>
-          <MapPicker
-            latitude={form.latitude}
-            longitude={form.longitude}
-            isInteractive={locationMode === 'manual'}
-            onSelect={({ lat, lng }) => handleManualMapSelect(lat, lng)}
-          />
-          <p className="mt-1 text-xs text-slate-500">
-            {locationMode === 'manual'
-              ? 'Manual mode enabled: click or drag on map to update address.'
-              : 'Current location mode: click "Use Current Location" to sync map and address.'}
+          <button
+            className="btn btn-primary btn-block"
+            type="submit"
+            disabled={submitting}
+          >
+            {submitting ? 'Registering...' : 'Register'}
+          </button>
+          <p className="muted centered">
+            Already registered? <Link className="text-link" to="/user/login">User Login</Link> or <Link className="text-link" to="/donor/login">Donor Login</Link>
           </p>
-          <p className="mt-2 text-xs text-slate-500">Selected: {Number(form.latitude).toFixed(4)}, {Number(form.longitude).toFixed(4)}</p>
-        </div>
+        </form>
 
-        <button
-          className="w-full rounded-md bg-brand-600 px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
-          type="submit"
-          disabled={submitting}
-        >
-          {submitting ? 'Registering...' : 'Register'}
-        </button>
-        <p className="text-center text-sm text-slate-600">
-          Already registered? <Link className="text-brand-700" to="/login">Login</Link>
-        </p>
-      </form>
+        <aside className="panel panel-side">
+          <h2 className="panel-title panel-title-small">Role Requirements</h2>
+          <p className="muted">Selected role: <span className="accent-text">{activeRole.label}</span></p>
 
-      <aside className="h-fit space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-soft lg:col-span-4">
-        <h2 className="text-lg font-semibold text-slate-900">Role Requirements</h2>
-        <p className="text-sm text-slate-600">Selected role: <span className="font-semibold text-brand-700">{activeRole.label}</span></p>
-        <div>
-          <p className="mb-2 text-sm font-semibold text-slate-800">Required During Register</p>
-          <ul className="space-y-2 text-sm text-slate-700">
-            {activeRole.required.map((item) => (
-              <li key={item} className="flex items-center gap-2"><FaCheckCircle className="text-brand-600" /> {item}</li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="mb-2 text-sm font-semibold text-slate-800">Access After Login</p>
-          <ul className="space-y-2 text-sm text-slate-700">
-            {activeRole.access.map((item) => (
-              <li key={item} className="flex items-center gap-2"><FaCheckCircle className="text-brand-600" /> {item}</li>
-            ))}
-          </ul>
-        </div>
-      </aside>
+          <div>
+            <p className="section-caption">Required During Register</p>
+            <ul className="feature-list">
+              {activeRole.required.map((item) => (
+                <li key={item}><FaCheckCircle /> {item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="section-caption">Access After Login</p>
+            <ul className="feature-list">
+              {activeRole.access.map((item) => (
+                <li key={item}><FaCheckCircle /> {item}</li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

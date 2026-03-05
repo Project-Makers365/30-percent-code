@@ -12,8 +12,9 @@ module.exports = {
     database: process.env.DB_NAME || 'plasma_connect',
     username: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
-    dialect: 'mysql',
+    dialect: process.env.DB_DIALECT || 'sqlite',
+    storage: process.env.DB_STORAGE || './plasma-connect.sqlite',
     logging: process.env.DB_LOGGING === 'true' ? console.log : false,
   },
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:3500',
+  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:3000',
 };
